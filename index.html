@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>わくわく！ひっさんコレクション</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #ff6b81;
+            --primary-hover: #ff4757;
+            --secondary-color: #1e90ff;
+            --accent-color: #ffa502;
+            --bg-color: #f1f2f6;
+            --card-bg: #ffffff;
+            --text-main: #2f3542;
+            --text-muted: #747d8c;
+            --success-color: #2ed573;
+            --border-radius: 20px;
+            --box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            background-color: #dfe4ea;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 900px;
+            height: 680px;
+            background: var(--bg-color);
+            border-radius: 28px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 6px solid #ffffff;
+        }
+
+        /* Screen Common Styles */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            transform: scale(0.97);
+            background: var(--bg-color);
+            z-index: 1;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+            z-index: 2;
+        }
+
+        /* Buttons */
+        .btn {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            font-weight: 800;
+            font-size: 22px;
+            padding: 14px 32px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.15);
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-accent {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-outline {
+            background-color: white;
+            color: var(--text-main);
+            border: 3px solid #ced6e0;
+        }
+
+        /* Title Screen */
+        #screen-start {
+            background: linear-gradient(135deg, #a8ff78 0%, #78ffd6 100%);
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .title-box {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px 40px;
+            border-radius: 30px;
+            box-shadow: var(--box-shadow);
+            border: 4px solid #ffffff;
+        }
+
+        .title-box h1 {
+            margin: 0;
+            font-size: 42px;
+            color: #ff4757;
+            text-shadow: 2px 2px 0px #ffffff;
+        }
+
+        .title-box p {
+            margin: 5px 0 0 0;
+            font-size: 18px;
+            color: #57606f;
+            font-weight: 700;
+        }
+
+        /* Settings Card */
+        .settings-card {
+            background: white;
+            width: 100%;
+            max-width: 650px;
+            padding: 20px 30px;
+            border-radius: 24px;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .setting-label {
+            font-weight: 800;
+            font-size: 18px;
+            color: #2f3542;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: #f1f2f6;
+            border: 3px solid #dfe4ea;
+            border-radius: 16px;
+            padding: 10px;
+            font-size: 16px;
+            font-weight: 800;
+            color: #57606f;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .option-btn.selected {
+            background: #eccc68;
+            border-color: #ffa502;
+            color: #2f3542;
+            transform: scale(1.02);
+        }
+
+        .start-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        /* サウンドトグルボタン */
+        .sound-toggle-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #ced6e0;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #2f3542;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+        }
+        .sound-toggle-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Game Screen */
+        .game-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 12px 24px;
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .progress-badge {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--secondary-color);
+        }
+
+        .timer-badge {
+            font-size: 20px;
+            font-weight: 800;
+            color: #ff6b81;
+        }
+
+        /* ポイント表示ピル */
+        .point-pill {
+            background: #fff3bf;
+            border: 2px solid #ffe066;
+            color: #d9480f;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 900;
+            font-size: 18px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .game-body {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            gap: 20px;
+            margin-top: 15px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 筆算エリア */
+        .hissan-container {
+            flex: 1;
+            background: white;
+            height: 100%;
+            max-height: 440px;
+            border-radius: 24px;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        .hissan-paper {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            font-size: 64px;
+            font-weight: 900;
+            line-height: 1.2;
+            display: grid;
+            grid-template-columns: 60px 70px 70px;
+            grid-template-rows: auto auto auto auto;
+            row-gap: 5px;
+            align-items: center;
+            justify-items: center;
+            color: #2f3542;
+        }
+
+        /* くりあがりメモ欄 */
+        .memo-box {
+            font-size: 20px;
+            color: #a4b0be;
+            width: 45px;
+            height: 35px;
+            border: 2px dashed #ced6e0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+        }
+
+        .operator {
+            grid-column: 1;
+            grid-row: 3;
+            font-size: 50px;
+        }
+
+        .num1-tens { grid-column: 2; grid-row: 2; }
+        .num1-ones { grid-column: 3; grid-row: 2; }
+        .num2-tens { grid-column: 2; grid-row: 3; }
+        .num2-ones { grid-column: 3; grid-row: 3; }
+
+        .memo-tens { grid-column: 2; grid-row: 1; }
+        .memo-ones { grid-column: 3; grid-row: 1; }
+
+        .hissan-line {
+            grid-column: 1 / span 3;
+            grid-row: 4;
+            width: 100%;
+            height: 6px;
+            background-color: #2f3542;
+            border-radius: 3px;
+            margin: 5px 0 15px 0;
+        }
+
+        /* 答え入力枠 */
+        .answer-row {
+            grid-column: 1 / span 3;
+            grid-row: 5;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            width: 100%;
+            padding-left: 50px;
+        }
+
+        .ans-box {
+            width: 70px;
+            height: 80px;
+            border: 3px solid #ced6e0;
+            border-radius: 16px;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 52px;
+            font-weight: 900;
+            color: #2f3542;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .ans-box.active {
+            background: #fff5f5;
+            border-color: #ff4757;
+            color: #ff4757;
+            box-shadow: 0 0 12px rgba(255, 71, 87, 0.4);
+        }
+
+        /* テンキーエリア */
+        .keypad-container {
+            width: 280px;
+            background: white;
+            height: 100%;
+            max-height: 440px;
+            border-radius: 24px;
+            box-shadow: var(--box-shadow);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            flex: 1;
+        }
+
+        .key-btn {
+            background: #f1f2f6;
+            border: none;
+            border-radius: 16px;
+            font-size: 28px;
+            font-weight: 900;
+            color: #2f3542;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #ced6e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.1s;
+        }
+
+        .key-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #ced6e0;
+        }
+
+        .key-btn.clear-btn {
+            background: #ff7675;
+            color: white;
+            box-shadow: 0 4px 0 #d63031;
+            font-size: 20px;
+        }
+
+        .key-btn.enter-btn {
+            grid-column: span 2;
+            background: var(--success-color);
+            color: white;
+            box-shadow: 0 4px 0 #26af5f;
+            font-size: 22px;
+        }
+
+        /* 結果画面 */
+        #screen-result {
+            justify-content: center;
+            gap: 20px;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+        }
+
+        .result-card {
+            background: white;
+            width: 100%;
+            max-width: 600px;
+            padding: 25px 30px;
+            border-radius: 28px;
+            box-shadow: var(--box-shadow);
+            text-align: center;
+        }
+
+        .result-title {
+            font-size: 36px;
+            color: #ff4757;
+            margin: 0 0 15px 0;
+            font-weight: 900;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 18px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .stat-val {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--secondary-color);
+        }
+
+        .stat-lbl {
+            font-size: 14px;
+            color: #747d8c;
+            font-weight: 700;
+        }
+
+        /* 獲得バッジリスト */
+        .new-badges-section {
+            margin-top: 15px;
+        }
+
+        .new-badges-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #ffa502;
+            margin-bottom: 10px;
+        }
+
+        .new-badges-grid {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            max-height: 130px;
+            overflow-y: auto;
+        }
+
+        .badge-chip {
+            background: #fff3bf;
+            border: 2px solid #ffe066;
+            border-radius: 12px;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        /* バッジ図鑑（コレクション一覧） */
+        #screen-badges {
+            padding: 20px;
+        }
+
+        .badges-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .badges-title-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .badge-count-pill {
+            background: #eccc68;
+            color: #2f3542;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 900;
+            font-size: 18px;
+        }
+
+        .badges-grid {
+            width: 100%;
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 12px;
+            overflow-y: auto;
+            padding: 10px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.06);
+        }
+
+        .badge-item {
+            aspect-ratio: 1;
+            background: #f1f2f6;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 3px solid transparent;
+            position: relative;
+        }
+
+        .badge-item.unlocked {
+            background: #fff9db;
+            border-color: #ffe066;
+        }
+
+        .badge-item.unlocked:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+
+        .badge-item.locked {
+            opacity: 0.6;
+            filter: grayscale(0.8);
+        }
+
+        .badge-icon {
+            font-size: 38px;
+            margin-bottom: 4px;
+        }
+
+        .badge-name {
+            font-size: 11px;
+            font-weight: 800;
+            text-align: center;
+            line-height: 1.2;
+            word-break: break-all;
+            color: #2f3542;
+        }
+
+        .badge-rarity {
+            font-size: 10px;
+            color: #ffa502;
+            margin-top: 2px;
+        }
+
+        .badge-type-tag {
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 8px;
+            margin-top: 3px;
+            font-weight: 800;
+        }
+        .tag-result { background: #e7f5ff; color: #1c7ed6; }
+        .tag-gacha { background: #fff0f6; color: #d6336c; }
+
+        /* ガチャ画面スタイル（子ども向けガチャポンデザイン） */
+        #screen-gacha {
+            background: linear-gradient(135deg, #a5d8ff 0%, #fcc2d7 100%);
+            justify-content: space-between;
+        }
+
+        .gacha-container {
+            background: white;
+            width: 100%;
+            max-width: 550px;
+            padding: 20px 25px;
+            border-radius: 28px;
+            box-shadow: var(--box-shadow);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* 子ども向けガチャポンマシン */
+        .gacha-toy-wrapper {
+            position: relative;
+            width: 200px;
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 5px 0;
+        }
+
+        /* カプセルドーム（上部透明ドーム） */
+        .gacha-dome {
+            width: 160px;
+            height: 140px;
+            background: rgba(255, 255, 255, 0.4);
+            border: 6px solid #ff7675;
+            border-radius: 80px 80px 20px 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset -10px -10px 15px rgba(255,255,255,0.8), inset 5px 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .gacha-dome::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            width: 30px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            transform: rotate(-20deg);
+        }
+
+        /* ドーム内のミニカプセル */
+        .mini-capsule {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid rgba(0,0,0,0.15);
+            box-shadow: inset -2px -2px 4px rgba(0,0,0,0.2);
+        }
+        .mini-capsule::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 50%;
+            border-radius: 14px 14px 0 0;
+            background: rgba(255,255,255,0.4);
+        }
+        .mc-1 { top: 85px; left: 20px; background: #ff4757; }
+        .mc-2 { top: 90px; left: 55px; background: #1e90ff; }
+        .mc-3 { top: 85px; left: 95px; background: #2ed573; }
+        .mc-4 { top: 55px; left: 35px; background: #ffa502; }
+        .mc-5 { top: 55px; left: 75px; background: #9b59b6; }
+        .mc-6 { top: 25px; left: 55px; background: #ff6b81; }
+
+        .gacha-dome.shake .mini-capsule {
+            animation: capsuleBounce 0.4s ease infinite;
+        }
+
+        @keyframes capsuleBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(15deg); }
+        }
+
+        /* マシン本体（下部赤土台） */
+        .gacha-body-base {
+            width: 180px;
+            height: 110px;
+            background: #ff4757;
+            border-radius: 15px 15px 25px 25px;
+            border: 5px solid #d63031;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 8px 0 #b22222;
+        }
+
+        /* ハンドル部分 */
+        .gacha-crank-plate {
+            width: 60px;
+            height: 60px;
+            background: #dfe4ea;
+            border-radius: 50%;
+            border: 4px solid #ced6e0;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .gacha-crank-handle {
+            width: 44px;
+            height: 14px;
+            background: #2f3542;
+            border-radius: 7px;
+            position: relative;
+            transition: transform 0.6s ease-in-out;
+            box-shadow: 0 3px 0 #1e272e;
+        }
+        .gacha-crank-handle::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: -5px;
+            width: 14px;
+            height: 24px;
+            background: #57606f;
+            border-radius: 4px;
+        }
+
+        .gacha-crank-handle.spin {
+            transform: rotate(360deg);
+        }
+
+        /* 出口 */
+        .gacha-exit-slot {
+            width: 50px;
+            height: 28px;
+            background: #2f3542;
+            border-radius: 14px 14px 0 0;
+            position: absolute;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;
+        }
+
+        /* 排出されるカプセル */
+        .dispensed-capsule {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffa502 50%, #ffffff 50%);
+            border: 3px solid #2f3542;
+            position: absolute;
+            bottom: -5px;
+            opacity: 0;
+            transform: scale(0);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            z-index: 5;
+        }
+
+        .dispensed-capsule.drop {
+            animation: capsuleDrop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes capsuleDrop {
+            0% { opacity: 0; transform: translateY(-20px) scale(0.2) rotate(0deg); }
+            50% { opacity: 1; transform: translateY(10px) scale(1.2) rotate(180deg); }
+            70% { transform: translateY(-4px) scale(0.9) rotate(270deg); }
+            100% { opacity: 1; transform: translateY(5px) scale(1) rotate(360deg); }
+        }
+
+        /* カプセルオープンモーダル演出 */
+        .capsule-pop-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .pop-capsule-wrap {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            margin-bottom: 10px;
+        }
+
+        .pop-capsule-top {
+            position: absolute;
+            top: 0;
+            width: 90px;
+            height: 45px;
+            background: #ff4757;
+            border-radius: 45px 45px 0 0;
+            border: 4px solid #2f3542;
+            border-bottom: 2px solid #2f3542;
+            transition: transform 0.5s ease-out, opacity 0.5s;
+        }
+
+        .pop-capsule-bottom {
+            position: absolute;
+            bottom: 0;
+            width: 90px;
+            height: 45px;
+            background: #ffffff;
+            border-radius: 0 0 45px 45px;
+            border: 4px solid #2f3542;
+            border-top: 2px solid #2f3542;
+            transition: transform 0.5s ease-out, opacity 0.5s;
+        }
+
+        .pop-capsule-wrap.open .pop-capsule-top {
+            transform: translateY(-40px) rotate(-25deg);
+            opacity: 0.8;
+        }
+        .pop-capsule-wrap.open .pop-capsule-bottom {
+            transform: translateY(40px) rotate(25deg);
+            opacity: 0.8;
+        }
+
+        .badge-pop-content {
+            opacity: 0;
+            transform: scale(0.2) rotate(-10deg);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .pop-capsule-wrap.open + .badge-pop-content {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+        }
+
+        .gacha-actions {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* モーダル */
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 420px;
+            border-radius: 24px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .modal-icon {
+            font-size: 64px;
+            margin-bottom: 10px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 900;
+            color: #2f3542;
+            margin-bottom: 5px;
+        }
+
+        .modal-rarity {
+            font-size: 16px;
+            color: #ffa502;
+            margin-bottom: 15px;
+        }
+
+        .modal-desc {
+            font-size: 15px;
+            color: #57606f;
+            background: #f1f2f6;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        /* 音感・フィードバックアニメーション */
+        .feedback-overlay {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 100px;
+            pointer-events: none;
+            z-index: 50;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .feedback-overlay.show {
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+
+    <!-- サウンドトグルボタン -->
+    <button id="btn-sound-toggle" class="sound-toggle-btn" title="おと ON/OFF"><i class="fa-solid fa-volume-high"></i></button>
+
+    <!-- フィードバック表示 -->
+    <div id="feedback" class="feedback-overlay">⭕</div>
+
+    <!-- 1. スタート画面 -->
+    <div id="screen-start" class="screen active">
+        <div style="position: absolute; top: 20px; left: 20px;">
+            <div class="point-pill"><i class="fa-solid fa-star"></i> <span id="start-points">0</span> Pt</div>
+        </div>
+
+        <div class="title-box" style="margin-top: 30px;">
+            <h1>わくわく！ひっさん</h1>
+            <p>2けたの 筆算ゲーム & バッジコレクション</p>
+        </div>
+
+        <div class="settings-card">
+            <div class="setting-group">
+                <div class="setting-label"><i class="fa-solid fa-calculator"></i> けいさんの 種類（しゅるい）</div>
+                <div class="options-grid">
+                    <button class="option-btn selected" data-setting="op" data-value="add">たし算のみ（＋）</button>
+                    <button class="option-btn" data-setting="op" data-value="sub">ひき算のみ（−）</button>
+                    <button class="option-btn" data-setting="op" data-value="mix">両ほう（＋−）</button>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <div class="setting-label"><i class="fa-solid fa-layer-group"></i> くりあがり・くり下がり</div>
+                <div class="options-grid">
+                    <button class="option-btn selected" data-setting="carry" data-value="none">なし（かんたん）</button>
+                    <button class="option-btn" data-setting="carry" data-value="exist">あり（むずかしい）</button>
+                    <button class="option-btn" data-setting="carry" data-value="mix">ミックス</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="start-actions">
+            <button id="btn-start-game" class="btn btn-primary"><i class="fa-solid fa-play"></i> ゲームスタート！</button>
+            <button id="btn-open-gacha" class="btn btn-secondary"><i class="fa-solid fa-dice-three"></i> バッジガチャ</button>
+            <button id="btn-open-badges" class="btn btn-accent"><i class="fa-solid fa-award"></i> バッジずかん</button>
+        </div>
+    </div>
+
+    <!-- 2. ゲーム画面 -->
+    <div id="screen-game" class="screen">
+        <div class="game-header">
+            <button id="btn-quit-game" class="btn btn-outline" style="padding: 6px 16px; font-size: 16px;"><i class="fa-solid fa-house"></i> もどる</button>
+            <div class="progress-badge">だい <span id="current-q-num">1</span> / 10 もん</div>
+            <div class="timer-badge"><i class="fa-regular fa-clock"></i> <span id="game-timer">00:00</span></div>
+        </div>
+
+        <div class="game-body">
+            <!-- 筆算用紙 -->
+            <div class="hissan-container">
+                <div class="hissan-paper">
+                    <!-- くりあがり・くり下がり メモ -->
+                    <div class="memo-box memo-tens" contenteditable="true" id="memo-tens"></div>
+                    <div class="memo-box memo-ones" contenteditable="true" id="memo-ones"></div>
+
+                    <!-- 計算式 -->
+                    <div class="operator" id="operator-symbol">＋</div>
+                    <div class="num1-tens" id="num1-tens">2</div>
+                    <div class="num1-ones" id="num1-ones">4</div>
+                    <div class="num2-tens" id="num2-tens">1</div>
+                    <div class="num2-ones" id="num2-ones">5</div>
+
+                    <div class="hissan-line"></div>
+
+                    <!-- 答え枠 -->
+                    <div class="answer-row">
+                        <div class="ans-box" id="ans-hundreds" style="display:none;"></div>
+                        <div class="ans-box" id="ans-tens"></div>
+                        <div class="ans-box active" id="ans-ones"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- テンキー -->
+            <div class="keypad-container">
+                <div class="keypad-grid">
+                    <button class="key-btn" data-key="7">7</button>
+                    <button class="key-btn" data-key="8">8</button>
+                    <button class="key-btn" data-key="9">9</button>
+                    <button class="key-btn" data-key="4">4</button>
+                    <button class="key-btn" data-key="5">5</button>
+                    <button class="key-btn" data-key="6">6</button>
+                    <button class="key-btn" data-key="1">1</button>
+                    <button class="key-btn" data-key="2">2</button>
+                    <button class="key-btn" data-key="3">3</button>
+                    <button class="key-btn" data-key="0">0</button>
+                    <button class="key-btn clear-btn" id="key-clear"><i class="fa-solid fa-delete-left"></i> けす</button>
+                    <button class="key-btn enter-btn" id="key-enter"><i class="fa-solid fa-check"></i> こたえる</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. けっか画面 -->
+    <div id="screen-result" class="screen">
+        <div class="result-card">
+            <h2 class="result-title">けっか はっぴょう！</h2>
+            
+            <div class="result-stats">
+                <div class="stat-item">
+                    <div class="stat-val" id="res-score">100点</div>
+                    <div class="stat-lbl">せいかいりつ</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val" id="res-time">01:25</div>
+                    <div class="stat-lbl">かかった じかん</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val" style="color: #d9480f;" id="res-pts">+150 Pt</div>
+                    <div class="stat-lbl">ゲットした Pt</div>
+                </div>
+            </div>
+
+            <div class="new-badges-section">
+                <div class="new-badges-title"><i class="fa-solid fa-gift"></i> クリアで ゲットした バッジ</div>
+                <div class="new-badges-grid" id="new-badges-container">
+                    <!-- JavaScriptで動的生成 -->
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+            <button id="btn-restart" class="btn btn-primary"><i class="fa-solid fa-rotate-right"></i> もういちど！</button>
+            <button id="btn-result-to-gacha" class="btn btn-secondary"><i class="fa-solid fa-dice-three"></i> ガチャをまわす</button>
+            <button id="btn-result-to-badges" class="btn btn-accent"><i class="fa-solid fa-award"></i> バッジずかん</button>
+            <button id="btn-to-title" class="btn btn-outline"><i class="fa-solid fa-house"></i> タイトルへ</button>
+        </div>
+    </div>
+
+    <!-- 4. バッジガチャ画面 -->
+    <div id="screen-gacha" class="screen">
+        <div class="badges-header">
+            <div class="badges-title-group">
+                <h2 style="margin:0; font-size: 28px;">バッジガチャ</h2>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <div class="point-pill"><i class="fa-solid fa-star"></i> <span id="gacha-points">0</span> Pt</div>
+                <button id="btn-gacha-to-title" class="btn btn-outline" style="padding: 8px 20px; font-size: 18px;"><i class="fa-solid fa-house"></i> スタートへ</button>
+            </div>
+        </div>
+
+        <div class="gacha-container">
+            <h3 style="margin:0; font-size: 22px; color: #2f3542;">Ptを使って カプセルを ひこう！</h3>
+            <div class="gacha-machine" id="gacha-machine">🎰</div>
+            <p style="margin: 0; color: #747d8c; font-size: 15px; font-weight: 700;">同じバッジがでたときは <span style="color:#d9480f;">30 Pt</span> かんげん！</p>
+            
+            <div class="gacha-actions">
+                <button id="btn-gacha-single" class="btn btn-secondary" style="font-size: 18px; padding: 12px 24px;">
+                    <i class="fa-solid fa-ticket"></i> 1回ひく (100 Pt)
+                </button>
+                <button id="btn-gacha-multi" class="btn btn-accent" style="font-size: 18px; padding: 12px 24px;">
+                    <i class="fa-solid fa-layer-group"></i> 10回連続 (1000 Pt)
+                </button>
+            </div>
+        </div>
+
+        <div>
+            <button id="btn-gacha-to-badges" class="btn btn-outline"><i class="fa-solid fa-award"></i> 集めたバッジをみる</button>
+        </div>
+    </div>
+
+    <!-- 5. バッジ図鑑画面 -->
+    <div id="screen-badges" class="screen">
+        <div class="badges-header">
+            <div class="badges-title-group">
+                <h2 style="margin:0; font-size: 28px;">バッジずかん</h2>
+                <div class="badge-count-pill"><span id="unlocked-count">0</span> / 52 獲得</div>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <div class="point-pill"><i class="fa-solid fa-star"></i> <span id="badges-points">0</span> Pt</div>
+                <button id="btn-badges-to-gacha" class="btn btn-secondary" style="padding: 8px 16px; font-size: 16px;"><i class="fa-solid fa-dice-three"></i> ガチャへ</button>
+                <button id="btn-badges-to-title" class="btn btn-outline" style="padding: 8px 20px; font-size: 18px;"><i class="fa-solid fa-house"></i> スタートへ</button>
+            </div>
+        </div>
+
+        <div class="badges-grid" id="badges-grid">
+            <!-- JavaScriptで52個以上のバッジを動的生成 -->
+        </div>
+    </div>
+
+    <!-- 詳細モーダル -->
+    <div id="badge-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-icon" id="modal-icon">🏆</div>
+            <div class="modal-title" id="modal-title">バッジ名</div>
+            <div class="modal-rarity" id="modal-rarity">★★★★★</div>
+            <div class="modal-desc" id="modal-desc">説明テキスト</div>
+            <button id="btn-close-modal" class="btn btn-secondary" style="width:100%;">とじる</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    /* ==========================================
+       Web Audio API による効果音＆BGM合成エンジン
+       ========================================== */
+    const SoundEngine = {
+        ctx: null,
+        isMuted: false,
+        bgmInterval: null,
+        bgmStep: 0,
+        currentBgmKey: null,
+
+        init() {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioCtx();
+            }
+            if (this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+        },
+
+        toggleMute() {
+            this.isMuted = !this.isMuted;
+            const icon = document.querySelector('#btn-sound-toggle i');
+            if (this.isMuted) {
+                icon.className = 'fa-solid fa-volume-xmark';
+                this.stopBGM();
+            } else {
+                icon.className = 'fa-solid fa-volume-high';
+                // 現在の画面に応じてBGM再開
+                const activeScreen = document.querySelector('.screen.active')?.id;
+                if (activeScreen === 'screen-game') {
+                    this.playGameBGM(state.settings.op, state.settings.carry);
+                } else if (activeScreen === 'screen-result') {
+                    const accuracy = Math.round((state.correctCount / 10) * 100);
+                    this.startResultBGM(accuracy);
+                } else {
+                    this.startTitleBGM();
+                }
+            }
+            return this.isMuted;
+        },
+
+        // 正解音 (ピンポン♪)
+        playCorrect() {
+            if (this.isMuted) return;
+            this.init();
+            const now = this.ctx.currentTime;
+            
+            const osc1 = this.ctx.createOscillator();
+            const gain1 = this.ctx.createGain();
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(659.25, now); // E5
+            gain1.gain.setValueAtTime(0.3, now);
+            gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc1.connect(gain1);
+            gain1.connect(this.ctx.destination);
+            osc1.start(now);
+            osc1.stop(now + 0.3);
+
+            const osc2 = this.ctx.createOscillator();
+            const gain2 = this.ctx.createGain();
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(880, now + 0.15); // A5
+            gain2.gain.setValueAtTime(0.35, now + 0.15);
+            gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+            osc2.connect(gain2);
+            gain2.connect(this.ctx.destination);
+            osc2.start(now + 0.15);
+            osc2.stop(now + 0.55);
+        },
+
+        // 不正解音 (ブブー)
+        playWrong() {
+            if (this.isMuted) return;
+            this.init();
+            const now = this.ctx.currentTime;
+            
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, now);
+            osc.frequency.setValueAtTime(130, now + 0.15);
+            gain.gain.setValueAtTime(0.25, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.4);
+        },
+
+        // ガチャ音・ダブり音
+        playGachaSound() {
+            if (this.isMuted) return;
+            this.init();
+            const now = this.ctx.currentTime;
+            
+            // ハンドルを回す音 (ガチャン)
+            const osc1 = this.ctx.createOscillator();
+            const gain1 = this.ctx.createGain();
+            osc1.type = 'sawtooth';
+            osc1.frequency.setValueAtTime(200, now);
+            osc1.frequency.exponentialRampToValueAtTime(80, now + 0.15);
+            gain1.gain.setValueAtTime(0.3, now);
+            gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc1.connect(gain1);
+            gain1.connect(this.ctx.destination);
+            osc1.start(now);
+            osc1.stop(now + 0.15);
+
+            // カプセルポトン音
+            const osc2 = this.ctx.createOscillator();
+            const gain2 = this.ctx.createGain();
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(400, now + 0.25);
+            osc2.frequency.exponentialRampToValueAtTime(150, now + 0.45);
+            gain2.gain.setValueAtTime(0.4, now + 0.25);
+            gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            osc2.connect(gain2);
+            gain2.connect(this.ctx.destination);
+            osc2.start(now + 0.25);
+            osc2.stop(now + 0.45);
+        },
+
+        // クリアファンファーレ音
+        playClear() {
+            if (this.isMuted) return;
+            this.init();
+            const notes = [
+                { f: 523.25, d: 0.15, t: 0 },    // C5
+                { f: 659.25, d: 0.15, t: 0.15 }, // E5
+                { f: 783.99, d: 0.15, t: 0.3 },  // G5
+                { f: 1046.50, d: 0.5, t: 0.45 }  // C6
+            ];
+            const now = this.ctx.currentTime;
+            notes.forEach(n => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(n.f, now + n.t);
+                gain.gain.setValueAtTime(0.3, now + n.t);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now + n.t);
+                osc.stop(now + n.t + n.d);
+            });
+        },
+
+        /* BGM用 共通音源ループ生成器 */
+        startMelodyLoop(melodyData, tempoMs, type = 'sine', volume = 0.05) {
+            this.stopBGM();
+            if (this.isMuted) return;
+            this.init();
+
+            this.bgmStep = 0;
+            this.bgmInterval = setInterval(() => {
+                if (this.isMuted) return;
+                const freq = melodyData[this.bgmStep];
+                if (freq > 0) {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(volume, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + (tempoMs / 1000) * 0.85);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + (tempoMs / 1000) * 0.85);
+                }
+                this.bgmStep = (this.bgmStep + 1) % melodyData.length;
+            }, tempoMs);
+        },
+
+        /* タイトル画面用 BGM */
+        startTitleBGM() {
+            if (this.currentBgmKey === 'title') return;
+            this.currentBgmKey = 'title';
+            const melody = [
+                523.25, 0, 659.25, 523.25, 783.99, 0, 659.25, 0,
+                587.33, 0, 698.46, 587.33, 880.00, 0, 783.99, 0,
+                523.25, 0, 659.25, 523.25, 783.99, 880.00, 783.99, 659.25,
+                587.33, 659.25, 587.33, 493.88, 523.25, 0, 0, 0
+            ];
+            this.startMelodyLoop(melody, 220, 'sine', 0.05);
+        },
+
+        /* 設定の組み合わせ（9通り）に応じたゲームBGM切り替え */
+        playGameBGM(op, carry) {
+            const bgmKey = `game_${op}_${carry}`;
+            if (this.currentBgmKey === bgmKey) return;
+            this.currentBgmKey = bgmKey;
+
+            // 音符定義（周波数Hz）
+            const C4 = 261.63, D4 = 293.66, E4 = 329.63, F4 = 349.23, G4 = 392.00, A4 = 440.00, As4 = 466.16, B4 = 493.88;
+            const C5 = 523.25, Cs5 = 554.37, D5 = 587.33, Ds5 = 622.25, E5 = 659.25, F5 = 698.46, Fs5 = 739.99, G5 = 783.99, Gs5 = 830.61, A5 = 880.00, As5 = 932.33, B5 = 987.77;
+            const C6 = 1046.50, D6 = 1174.66, Ds6 = 1244.51, E6 = 1318.51, F6 = 1396.91, G6 = 1567.98;
+
+            let melody = [];
+            let tempo = 200;
+            let type = 'sine';
+
+            if (op === 'add' && carry === 'none') {
+                // たし算 × なし: 明るく軽快なポップ
+                tempo = 210;
+                type = 'sine';
+                melody = [
+                    C5, E5, G5, C5, E5, G5, A5, G5,
+                    F5, A5, C6, F5, E5, G5, C6, 0,
+                    D5, F5, A5, D5, C5, E5, G5, E5,
+                    D5, E5, F5, G5, E5, C5, 0, 0
+                ];
+            } else if (op === 'add' && carry === 'exist') {
+                // たし算 × あり: 元気でスピーディ
+                tempo = 180;
+                type = 'triangle';
+                melody = [
+                    F5, A5, C6, A5, G5, C6, E5, 0,
+                    F5, C5, F5, A5, G5, E5, C5, 0,
+                    A5, C6, F6, D6, C6, A5, G5, E5,
+                    F5, G5, A5, C6, F5, 0, 0, 0
+                ];
+            } else if (op === 'add' && carry === 'mix') {
+                // たし算 × ミックス: 弾むマーチ風
+                tempo = 195;
+                type = 'sine';
+                melody = [
+                    G5, 0, E5, G5, C6, 0, G5, 0,
+                    A5, 0, F5, A5, G5, 0, E5, 0,
+                    F5, A5, D5, F5, E5, G5, C5, E5,
+                    D5, E5, F5, G5, C5, 0, 0, 0
+                ];
+            } else if (op === 'sub' && carry === 'none') {
+                // ひき算 × なし: クールでスマート
+                tempo = 205;
+                type = 'square';
+                melody = [
+                    A4, C5, E5, A4, G4, B4, D5, G4,
+                    F4, A4, C5, F4, E4, G4, B4, E4,
+                    A4, C5, E5, A5, G5, E5, C5, B4,
+                    A4, C5, E5, B4, A4, 0, 0, 0
+                ];
+            } else if (op === 'sub' && carry === 'exist') {
+                // ひき算 × あり: ちょっぴり探偵ミステリー
+                tempo = 185;
+                type = 'triangle';
+                melody = [
+                    D5, F5, A5, F5, Cs5, E5, A5, E5,
+                    C5, E5, G5, E5, B4, D5, G5, D5,
+                    As4, D5, F5, D5, A4, C5, E5, C5,
+                    G4, A4, As4, C5, D5, 0, 0, 0
+                ];
+            } else if (op === 'sub' && carry === 'mix') {
+                // ひき算 × ミックス: スリルあふれるスパイ風
+                tempo = 175;
+                type = 'square';
+                melody = [
+                    E5, 0, G5, 0, Fs5, 0, F5, 0,
+                    E5, G5, B5, G5, E5, 0, 0, 0,
+                    D5, 0, F5, 0, E5, 0, Ds5, 0,
+                    D5, F5, A5, F5, E5, 0, 0, 0
+                ];
+            } else if (op === 'mix' && carry === 'none') {
+                // ミックス × なし: 冒険テーマ
+                tempo = 195;
+                type = 'sine';
+                melody = [
+                    D5, Fs5, A5, D6, A5, Fs5, D5, 0,
+                    G5, B5, D6, B5, A5, Fs5, D5, 0,
+                    E5, G5, B5, G5, Fs5, A5, D6, A5,
+                    E5, Fs5, G5, A5, D5, 0, 0, 0
+                ];
+            } else if (op === 'mix' && carry === 'exist') {
+                // ミックス × あり: 緊迫感あふれるボス戦風
+                tempo = 160;
+                type = 'triangle';
+                melody = [
+                    C5, Ds5, G5, Ds5, F5, Gs5, C6, Gs5,
+                    As5, G5, Ds5, G5, G5, Ds5, C5, 0,
+                    C5, Ds5, G5, C6, Ds6, C6, G5, Ds5,
+                    F5, G5, Gs5, As5, C6, 0, 0, 0
+                ];
+            } else { // mix x mix
+                // ミックス × ミックス: 究極の挑戦！ハイテンションテーマ
+                tempo = 150;
+                type = 'triangle';
+                melody = [
+                    C6, G5, E5, G5, C6, E6, C6, G5,
+                    A5, F5, C5, F5, A5, C6, A5, F5,
+                    B5, G5, D5, G5, B5, D6, B5, G5,
+                    C6, D6, E6, F6, G6, 0, 0, 0
+                ];
+            }
+
+            this.startMelodyLoop(melody, tempo, type, 0.05);
+        },
+
+        /* 結果画面用 BGM (スコアに応じて演出変化) */
+        startResultBGM(accuracy) {
+            const bgmKey = `result_${accuracy >= 100 ? 'perfect' : 'normal'}`;
+            if (this.currentBgmKey === bgmKey) return;
+            this.currentBgmKey = bgmKey;
+
+            const C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99, A5 = 880.00, B5 = 987.77, C6 = 1046.50;
+            const E6 = 1318.51, F6 = 1396.91, D6 = 1174.66;
+
+            let melody = [];
+            let tempo = 220;
+            let type = 'sine';
+
+            if (accuracy >= 100) {
+                // 100点時: 華やかなハッピーパレードBGM
+                tempo = 190;
+                type = 'triangle';
+                melody = [
+                    C5, 0, E5, 0, G5, C6, 0, 0,
+                    A5, C6, F6, 0, G5, C6, E6, 0,
+                    F5, A5, D6, 0, E5, G5, C6, 0,
+                    D5, E5, F5, G5, C6, 0, 0, 0
+                ];
+            } else {
+                // 通常クリア時: 温かく心温まる達成感BGM
+                tempo = 240;
+                type = 'sine';
+                melody = [
+                    C5, E5, G5, 0, E5, G5, C6, 0,
+                    A5, F5, C5, 0, G5, E5, C5, 0,
+                    F5, G5, A5, C6, G5, E5, C5, 0,
+                    D5, F5, E5, D5, C5, 0, 0, 0
+                ];
+            }
+
+            this.startMelodyLoop(melody, tempo, type, 0.06);
+        },
+
+        stopBGM() {
+            if (this.bgmInterval) {
+                clearInterval(this.bgmInterval);
+                this.bgmInterval = null;
+            }
+            this.currentBgmKey = null;
+        }
+    };
+
+    /* ==========================================
+       52種類のバッジデータベース定義 (obtainType: 'result' | 'gacha')
+       ========================================== */
+    const BADGE_DATABASE = [
+        // 結果画面クリア条件バッジ ('result')
+        { id: 1, obtainType: 'result', name: "はじめの1歩", icon: "🌱", rarity: 1, desc: "はじめて 筆算ゲームを クリアした！", dropChance: 1.0, cond: (s) => s.completedRounds >= 1 },
+        { id: 2, obtainType: 'result', name: "パーフェクトマスター", icon: "💯", rarity: 3, desc: "10問ぜんぶ せいかいした！", dropChance: 0.8, cond: (s) => s.accuracy === 100 },
+        { id: 3, obtainType: 'result', name: "スピードスター", icon: "⚡", rarity: 3, desc: "40秒より はやく 全問クリアした！", dropChance: 0.7, cond: (s) => s.timeSeconds <= 40 && s.accuracy === 100 },
+        { id: 4, obtainType: 'result', name: "超音速のひっさん士", icon: "🚀", rarity: 5, desc: "25秒より はやく 全問クリアした！", dropChance: 0.5, cond: (s) => s.timeSeconds <= 25 && s.accuracy === 100 },
+        { id: 5, obtainType: 'result', name: "慎重（しんちょう）派", icon: "🐢", rarity: 2, desc: "じっくり 時間をかけて 全問正解した！", dropChance: 0.9, cond: (s) => s.timeSeconds >= 120 && s.accuracy === 100 },
+        { id: 6, obtainType: 'result', name: "たし算のたつじん", icon: "➕", rarity: 2, desc: "たし算モードで 全問正解した！", dropChance: 0.8, cond: (s) => s.modeOp === 'add' && s.accuracy === 100 },
+        { id: 7, obtainType: 'result', name: "ひき算のたつじん", icon: "➖", rarity: 2, desc: "ひき算モードで 全問正解した！", dropChance: 0.8, cond: (s) => s.modeOp === 'sub' && s.accuracy === 100 },
+        { id: 8, obtainType: 'result', name: "ミックス王", icon: "👑", rarity: 4, desc: "両ほうモードで 全問正解した！", dropChance: 0.6, cond: (s) => s.modeOp === 'mix' && s.accuracy === 100 },
+        { id: 9, obtainType: 'result', name: "くりあがりハンター", icon: "🏹", rarity: 3, desc: "くりあがり「あり」で 全問正解した！", dropChance: 0.7, cond: (s) => s.modeCarry === 'exist' && s.accuracy === 100 },
+        { id: 10, obtainType: 'result', name: "ノーミスゴールド", icon: "🥇", rarity: 4, desc: "ノーミスで 連続3ラウンド クリア！", dropChance: 0.6, cond: (s) => s.perfectStreak >= 3 },
+        { id: 11, obtainType: 'result', name: "あきらめない心", icon: "❤️", rarity: 1, desc: "まちがえても さいごまで クリアした！", dropChance: 1.0, cond: (s) => s.accuracy < 100 },
+        { id: 12, obtainType: 'result', name: "ラッキー8", icon: "🎱", rarity: 2, desc: "せいかいりつが 80%だった！", dropChance: 0.9, cond: (s) => s.accuracy === 80 },
+        { id: 13, obtainType: 'result', name: "ギリギリセーフ", icon: "😅", rarity: 2, desc: "せいかいりつが 50%だった！", dropChance: 0.9, cond: (s) => s.accuracy === 50 },
+        { id: 14, obtainType: 'result', name: "ひっさんキング", icon: "🤴", rarity: 5, desc: "むずかしいモードで 全問正解した！", dropChance: 0.4, cond: (s) => s.modeCarry === 'exist' && s.modeOp === 'mix' && s.accuracy === 100 },
+        { id: 15, obtainType: 'result', name: "電光石火", icon: "🌩️", rarity: 4, desc: "1問あたり 3秒以下で 解いた！", dropChance: 0.5, cond: (s) => s.timeSeconds <= 30 && s.accuracy === 100 },
+        { id: 16, obtainType: 'result', name: "みならいひっさん士", icon: "🐣", rarity: 1, desc: "通算 3ラウンド クリアした！", dropChance: 1.0, cond: (s) => s.totalRounds >= 3 },
+        { id: 17, obtainType: 'result', name: "ベテランひっさん士", icon: "🐥", rarity: 2, desc: "通算 5ラウンド クリアした！", dropChance: 1.0, cond: (s) => s.totalRounds >= 5 },
+        { id: 18, obtainType: 'result', name: "ひっさんマスター", icon: "🐔", rarity: 3, desc: "通算 10ラウンド クリアした！", dropChance: 1.0, cond: (s) => s.totalRounds >= 10 },
+        { id: 19, obtainType: 'result', name: "ひっさん大将軍", icon: "🦅", rarity: 5, desc: "通算 25ラウンド クリアした！", dropChance: 1.0, cond: (s) => s.totalRounds >= 25 },
+        { id: 20, obtainType: 'result', name: "ひっさん神", icon: "🐉", rarity: 5, desc: "通算 50ラウンド クリアした！", dropChance: 1.0, cond: (s) => s.totalRounds >= 50 },
+        { id: 21, obtainType: 'result', name: "10本ノック達成", icon: "⚾", rarity: 2, desc: "通算 50問 正解した！", dropChance: 1.0, cond: (s) => s.totalCorrect >= 50 },
+        { id: 22, obtainType: 'result', name: "100問題突破", icon: "💯", rarity: 3, desc: "通算 100問 正解した！", dropChance: 1.0, cond: (s) => s.totalCorrect >= 100 },
+        { id: 23, obtainType: 'result', name: "千問題突破", icon: "🏛️", rarity: 5, desc: "通算 300問 正解した！", dropChance: 1.0, cond: (s) => s.totalCorrect >= 300 },
+        { id: 24, obtainType: 'result', name: "継続は力なり", icon: "💪", rarity: 3, desc: "きょう 3ラウンド以上 あそんだ！", dropChance: 0.8, cond: (s) => s.todayRounds >= 3 },
+        { id: 25, obtainType: 'result', name: "ひっさんマニア", icon: "🔥", rarity: 4, desc: "きょう 5ラウンド以上 あそんだ！", dropChance: 0.7, cond: (s) => s.todayRounds >= 5 },
+        { id: 35, obtainType: 'result', name: "繰り上がりスター", icon: "⭐", rarity: 3, desc: "1ラウンドで くりあがりを 5回以上解いた！", dropChance: 0.7, cond: (s) => s.carryCount >= 5 },
+        { id: 36, obtainType: 'result', name: "繰り下がりナイト", icon: "🌙", rarity: 3, desc: "1ラウンドで くり下がりを 5回以上解いた！", dropChance: 0.7, cond: (s) => s.borrowCount >= 5 },
+        { id: 37, obtainType: 'result', name: "偶数（ぐうすう）マスター", icon: "2️⃣", rarity: 2, desc: "答えがすべて 偶数のラウンドをクリア！", dropChance: 0.5, cond: (s) => s.allEven },
+        { id: 38, obtainType: 'result', name: "奇数（きすう）マスター", icon: "1️⃣", rarity: 2, desc: "答えがすべて 奇数のラウンドをクリア！", dropChance: 0.5, cond: (s) => s.allOdd },
+        { id: 39, obtainType: 'result', name: "夜ふかしのふくろう", icon: "🦉", rarity: 3, desc: "夜（18時以降）に あそんだ！", dropChance: 0.8, cond: (s) => s.currentHour >= 18 },
+        { id: 40, obtainType: 'result', name: "朝のひばり", icon: "🐦", rarity: 3, desc: "朝（6時〜9時）に あそんだ！", dropChance: 0.8, cond: (s) => s.currentHour >= 6 && s.currentHour <= 9 },
+        { id: 41, obtainType: 'result', name: "おひるやすみ", icon: "☀️", rarity: 2, desc: "昼（11時〜13時）に あそんだ！", dropChance: 0.8, cond: (s) => s.currentHour >= 11 && s.currentHour <= 13 },
+        { id: 42, obtainType: 'result', name: "ゾロ目タイム", icon: "⏱️", rarity: 4, desc: "クリアタイムの秒数がゾロ目（例: 44秒）！", dropChance: 0.6, cond: (s) => s.timeSecZorome },
+        { id: 43, obtainType: 'result', name: "黄金のひっさん鉛筆", icon: "✏️", rarity: 5, desc: "全問正解 ＆ 30秒以内 ＆ むずかしいモードクリア！", dropChance: 0.3, cond: (s) => s.accuracy === 100 && s.timeSeconds <= 30 && s.modeCarry === 'exist' },
+        { id: 44, obtainType: 'result', name: "虹色の計算ドリル", icon: "🌈", rarity: 5, desc: "バッジを20個以上 あつめた証！", dropChance: 1.0, cond: (s) => s.unlockedBadgeCount >= 20 },
+        { id: 45, obtainType: 'result', name: "ダイヤの消しゴム", icon: "💎", rarity: 5, desc: "バッジを35個以上 あつめた証！", dropChance: 1.0, cond: (s) => s.unlockedBadgeCount >= 35 },
+        { id: 46, obtainType: 'result', name: "伝説のさんすう王", icon: "🏆", rarity: 5, desc: "バッジを50個以上 あつめた証！", dropChance: 1.0, cond: (s) => s.unlockedBadgeCount >= 50 },
+
+        // Ptガチャ獲得バッジ ('gacha')
+        { id: 26, obtainType: 'gacha', name: "ゾロ目ダイス", icon: "🎲", rarity: 2, desc: "ガチャでゲット！ぞろ目が大好きなサイコロバッジ。" },
+        { id: 27, obtainType: 'gacha', name: "ぴったりターゲット", icon: "🎯", rarity: 3, desc: "ガチャでゲット！100点をねらう ターゲットバッジ。" },
+        { id: 28, obtainType: 'gacha', name: "ラッキー7", icon: "7️⃣", rarity: 1, desc: "ガチャでゲット！幸運をよぶ 7の数字バッジ。" },
+        { id: 29, obtainType: 'gacha', name: "ゼロのドーナツ", icon: "🍩", rarity: 1, desc: "ガチャでゲット！まるくて美味しい ドーナツバッジ。" },
+        { id: 30, obtainType: 'gacha', name: "ナンバーワン", icon: "🥇", rarity: 2, desc: "ガチャでゲット！1番を目指す きらめくメダル。" },
+        { id: 31, obtainType: 'gacha', name: "ポカポカおひさま", icon: "🌞", rarity: 2, desc: "ガチャでゲット！元気いっぱい 太陽のバッジ。" },
+        { id: 32, obtainType: 'gacha', name: "スマイルキャンディ", icon: "🍬", rarity: 1, desc: "ガチャでゲット！あまくて美味しい キャンディ。" },
+        { id: 33, obtainType: 'gacha', name: "ノリノリギター", icon: "🎸", rarity: 3, desc: "ガチャでゲット！ごきげんな音色をかなでる ギター。" },
+        { id: 34, obtainType: 'gacha', name: "あかふじ🗻", icon: "🗻", rarity: 4, desc: "ガチャでゲット！めでたい 富士山のバッジ。" },
+        { id: 47, obtainType: 'gacha', name: "フィーバースロット", icon: "🎰", rarity: 4, desc: "ガチャでゲット！大当たりを呼び寄せる スロット。" },
+        { id: 48, obtainType: 'gacha', name: "バランス天秤", icon: "⚖️", rarity: 3, desc: "ガチャでゲット！ぴったり同じ重さの てんびん。" },
+        { id: 49, obtainType: 'gacha', name: "招きねこ", icon: "🐱", rarity: 4, desc: "ガチャでゲット！福を招く ラッキーキャット。" },
+        { id: 50, obtainType: 'gacha', name: "よつばのクローバー", icon: "🍀", rarity: 3, desc: "ガチャでゲット！しあわせをはこぶ クローバー。" },
+        { id: 51, obtainType: 'gacha', name: "ながれぼし", icon: "🌠", rarity: 5, desc: "ガチャでゲット！願いが叶う 超激レアな流星！" },
+        { id: 52, obtainType: 'gacha', name: "さんすう宇宙飛行士", icon: "👨‍🚀", rarity: 5, desc: "ガチャでゲット！宇宙へとびだす 宇宙飛行士バッジ！" }
+    ];
+
+    /* ==========================================
+       アプリケーション状態管理 (State)
+       ========================================== */
+    const state = {
+        // 設定
+        settings: {
+            op: 'add',      // 'add', 'sub', 'mix'
+            carry: 'none'    // 'none', 'exist', 'mix'
+        },
+        // ゲームデータ
+        questions: [],
+        currentQIndex: 0,
+        correctCount: 0,
+        userAnswers: [],
+        activeInputBox: 'tens', // 'ones', 'tens', 'hundreds'
+        timerInterval: null,
+        startTime: null,
+        elapsedSeconds: 0,
+        isSubmitting: false,
+        // ラウンド内解析統計
+        roundStats: {
+            hasZorome: false,
+            hasAns100: false,
+            hasSeven: false,
+            hasZero: false,
+            hasSingleDigitAns: false,
+            hasAns33: false,
+            hasAns25: false,
+            hasAns69: false,
+            hasAns88: false,
+            carryCount: 0,
+            borrowCount: 0,
+            addQCount: 0,
+            subQCount: 0,
+            answersList: []
+        },
+        // セーブデータ（LocalStorage）
+        userProgress: {
+            unlockedBadges: [], // ID配列
+            points: 0,          // ひっさん Pt
+            totalRounds: 0,
+            totalCorrect: 0,
+            perfectStreak: 0,
+            todayRounds: 0,
+            lastPlayDate: ""
+        }
+    };
+
+    /* LocalStorage 読み込み / 保存 */
+    function loadProgress() {
+        const data = localStorage.getItem('hissan_game_progress');
+        if (data) {
+            try {
+                const parsed = JSON.parse(data);
+                state.userProgress = { ...state.userProgress, ...parsed };
+            } catch(e) { console.error(e); }
+        }
+        if (typeof state.userProgress.points !== 'number') {
+            state.userProgress.points = 0;
+        }
+        // 日付チェック
+        const today = new Date().toDateString();
+        if (state.userProgress.lastPlayDate !== today) {
+            state.userProgress.todayRounds = 0;
+            state.userProgress.lastPlayDate = today;
+        }
+        updatePointDisplays();
+    }
+
+    function saveProgress() {
+        localStorage.setItem('hissan_game_progress', JSON.stringify(state.userProgress));
+        updatePointDisplays();
+    }
+
+    function updatePointDisplays() {
+        const pts = state.userProgress.points;
+        ['start-points', 'gacha-points', 'badges-points'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = pts;
+        });
+    }
+
+    /* ==========================================
+       画面遷移ナビゲーション
+       ========================================== */
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+
+        updatePointDisplays();
+
+        if (screenId === 'screen-badges') {
+            renderBadgesGrid();
+            SoundEngine.startTitleBGM();
+        } else if (screenId === 'screen-gacha') {
+            SoundEngine.startTitleBGM();
+        } else if (screenId === 'screen-start') {
+            SoundEngine.startTitleBGM();
+        }
+    }
+
+    /* 問題自動生成関数 */
+    function generateQuestions() {
+        const questions = [];
+        const usedKeys = new Set();
+        
+        while (questions.length < 10) {
+            let op = state.settings.op;
+            if (op === 'mix') {
+                op = Math.random() < 0.5 ? 'add' : 'sub';
+            }
+
+            let num1, num2, isCarryOrBorrow;
+
+            if (op === 'add') {
+                num1 = Math.floor(Math.random() * 80) + 10;
+                num2 = Math.floor(Math.random() * 80) + 10;
+                if (num1 + num2 > 99) {
+                    num2 = 99 - num1;
+                    if (num2 < 1) continue;
+                }
+
+                const onesSum = (num1 % 10) + (num2 % 10);
+                const tensSum = Math.floor(num1 / 10) + Math.floor(num2 / 10);
+                const hasCarry = onesSum >= 10 || tensSum >= 10;
+
+                if (state.settings.carry === 'none' && hasCarry) continue;
+                if (state.settings.carry === 'exist' && !hasCarry) continue;
+
+                isCarryOrBorrow = hasCarry;
+                const key = `add_${num1}_${num2}`;
+                if (usedKeys.has(key)) continue;
+                usedKeys.add(key);
+
+                questions.push({
+                    op: 'add',
+                    num1: num1,
+                    num2: num2,
+                    ans: num1 + num2,
+                    isCarryOrBorrow: isCarryOrBorrow
+                });
+            } else {
+                num1 = Math.floor(Math.random() * 80) + 10;
+                num2 = Math.floor(Math.random() * num1) + 1;
+                
+                const ones1 = num1 % 10;
+                const ones2 = num2 % 10;
+                const hasBorrow = ones1 < ones2;
+
+                if (state.settings.carry === 'none' && hasBorrow) continue;
+                if (state.settings.carry === 'exist' && !hasBorrow) continue;
+
+                isCarryOrBorrow = hasBorrow;
+                const key = `sub_${num1}_${num2}`;
+                if (usedKeys.has(key)) continue;
+                usedKeys.add(key);
+
+                questions.push({
+                    op: 'sub',
+                    num1: num1,
+                    num2: num2,
+                    ans: num1 - num2,
+                    isCarryOrBorrow: isCarryOrBorrow
+                });
+            }
+        }
+        return questions;
+    }
+
+    /* ==========================================
+       ゲーム進行コントロール
+       ========================================== */
+    function startGame() {
+        SoundEngine.init();
+        SoundEngine.playGameBGM(state.settings.op, state.settings.carry);
+
+        state.questions = generateQuestions();
+        state.currentQIndex = 0;
+        state.correctCount = 0;
+        state.userAnswers = [];
+        state.elapsedSeconds = 0;
+
+        // ラウンド解析クリア
+        state.roundStats = {
+            hasZorome: false, hasAns100: false, hasSeven: false, hasZero: false,
+            hasSingleDigitAns: false, hasAns33: false, hasAns25: false, hasAns69: false,
+            hasAns88: false, carryCount: 0, borrowCount: 0, addQCount: 0, subQCount: 0,
+            answersList: []
+        };
+
+        // タイマー開始
+        state.startTime = Date.now();
+        clearInterval(state.timerInterval);
+        state.timerInterval = setInterval(updateTimer, 1000);
+        updateTimer();
+
+        showScreen('screen-game');
+        renderCurrentQuestion();
+    }
+
+    function updateTimer() {
+        state.elapsedSeconds = Math.floor((Date.now() - state.startTime) / 1000);
+        const mins = String(Math.floor(state.elapsedSeconds / 60)).padStart(2, '0');
+        const secs = String(state.elapsedSeconds % 60).padStart(2, '0');
+        document.getElementById('game-timer').textContent = `${mins}:${secs}`;
+    }
+
+    function renderCurrentQuestion() {
+        state.isSubmitting = false;
+        const q = state.questions[state.currentQIndex];
+        document.getElementById('current-q-num').textContent = state.currentQIndex + 1;
+
+        // メモ欄クリア
+        document.getElementById('memo-tens').textContent = '';
+        document.getElementById('memo-ones').textContent = '';
+
+        // 演算子＆数字設定
+        document.getElementById('operator-symbol').textContent = q.op === 'add' ? '＋' : '−';
+
+        const n1Tens = Math.floor(q.num1 / 10);
+        const n1Ones = q.num1 % 10;
+        const n2Tens = Math.floor(q.num2 / 10);
+        const n2Ones = q.num2 % 10;
+
+        document.getElementById('num1-tens').textContent = n1Tens > 0 ? n1Tens : '';
+        document.getElementById('num1-ones').textContent = n1Ones;
+        document.getElementById('num2-tens').textContent = n2Tens > 0 ? n2Tens : '';
+        document.getElementById('num2-ones').textContent = n2Ones;
+
+        // 答え枠の初期化
+        document.getElementById('ans-hundreds').textContent = '';
+        document.getElementById('ans-tens').textContent = '';
+        document.getElementById('ans-ones').textContent = '';
+
+        // 答え枠の表示制御
+        const hundredsBox = document.getElementById('ans-hundreds');
+        const tensBox = document.getElementById('ans-tens');
+
+        if (q.op === 'sub' && q.ans < 10) {
+            // 引き算で十の位が0の場合（答えが1桁）は十の位枠を非表示にし、一の位を選択
+            hundredsBox.style.display = 'none';
+            tensBox.style.display = 'none';
+            setActiveInputBox('ones');
+        } else if (q.num1 + q.num2 >= 100) {
+            hundredsBox.style.display = 'flex';
+            tensBox.style.display = 'flex';
+            setActiveInputBox('hundreds');
+        } else {
+            hundredsBox.style.display = 'none';
+            tensBox.style.display = 'flex';
+            setActiveInputBox('tens');
+        }
+    }
+
+    function setActiveInputBox(boxType) {
+        state.activeInputBox = boxType;
+        document.querySelectorAll('.ans-box').forEach(b => b.classList.remove('active'));
+        if (boxType === 'ones') document.getElementById('ans-ones').classList.add('active');
+        if (boxType === 'tens') document.getElementById('ans-tens').classList.add('active');
+        if (boxType === 'hundreds') document.getElementById('ans-hundreds').classList.add('active');
+    }
+
+    /* テンキー・入力操作 */
+    function handleKeyPress(digit) {
+        if (state.isSubmitting) return;
+        const activeBox = document.getElementById(`ans-${state.activeInputBox}`);
+        if (activeBox) {
+            activeBox.textContent = digit;
+            // 入力後の自動フォーカス移動
+            if (state.activeInputBox === 'hundreds') {
+                setActiveInputBox('tens');
+            } else if (state.activeInputBox === 'tens') {
+                setActiveInputBox('ones');
+            } else if (state.activeInputBox === 'ones') {
+                // 一の位を入力した際、十の位が空かつ表示されていれば十の位へ移動
+                const tensBox = document.getElementById('ans-tens');
+                const tensVal = tensBox.textContent;
+                if (!tensVal && tensBox.style.display !== 'none') {
+                    setActiveInputBox('tens');
+                }
+            }
+        }
+    }
+
+    function handleClear() {
+        if (state.isSubmitting) return;
+        const activeBox = document.getElementById(`ans-${state.activeInputBox}`);
+        if (activeBox && activeBox.textContent !== '') {
+            activeBox.textContent = '';
+        } else {
+            // 空の状態で消すを押した場合、前の桁へフォーカス移動
+            if (state.activeInputBox === 'ones') {
+                if (document.getElementById('ans-tens').style.display !== 'none') {
+                    setActiveInputBox('tens');
+                }
+            } else if (state.activeInputBox === 'tens' && document.getElementById('ans-hundreds').style.display !== 'none') {
+                setActiveInputBox('hundreds');
+            }
+        }
+    }
+
+    function submitAnswer() {
+        if (state.isSubmitting) return;
+        state.isSubmitting = true;
+
+        const q = state.questions[state.currentQIndex];
+        const hVal = parseInt(document.getElementById('ans-hundreds').textContent) || 0;
+        const tVal = parseInt(document.getElementById('ans-tens').textContent) || 0;
+        const oVal = parseInt(document.getElementById('ans-ones').textContent) || 0;
+
+        const userAns = hVal * 100 + tVal * 10 + oVal;
+
+        const isCorrect = userAns === q.ans;
+        if (isCorrect) {
+            state.correctCount++;
+            showFeedback('⭕', '#2ed573');
+            SoundEngine.playCorrect();
+        } else {
+            showFeedback('❌', '#ff4757');
+            SoundEngine.playWrong();
+        }
+
+        // ラウンド統計の収集
+        analyzeQuestionStats(q, userAns);
+
+        state.currentQIndex++;
+
+        setTimeout(() => {
+            if (state.currentQIndex < 10) {
+                renderCurrentQuestion();
+            } else {
+                finishGame();
+            }
+        }, 600);
+    }
+
+    function showFeedback(symbol, color) {
+        const fb = document.getElementById('feedback');
+        fb.textContent = symbol;
+        fb.style.color = color;
+        fb.classList.add('show');
+        setTimeout(() => fb.classList.remove('show'), 500);
+    }
+
+    function analyzeQuestionStats(q, userAns) {
+        const ans = q.ans;
+        state.roundStats.answersList.push(ans);
+
+        if (ans >= 11 && ans <= 99 && (ans % 11 === 0)) state.roundStats.hasZorome = true;
+        if (ans === 100) state.roundStats.hasAns100 = true;
+        if (String(ans).includes('7')) state.roundStats.hasSeven = true;
+        if (ans === 0) state.roundStats.hasZero = true;
+        if (ans < 10) state.roundStats.hasSingleDigitAns = true;
+        if (ans === 33) state.roundStats.hasAns33 = true;
+        if (ans === 25) state.roundStats.hasAns25 = true;
+        if (ans === 69) state.roundStats.hasAns69 = true;
+        if (ans === 88) state.roundStats.hasAns88 = true;
+
+        if (q.op === 'add') {
+            state.roundStats.addQCount++;
+            if (q.isCarryOrBorrow) state.roundStats.carryCount++;
+        } else {
+            state.roundStats.subQCount++;
+            if (q.isCarryOrBorrow) state.roundStats.borrowCount++;
+        }
+    }
+
+    function finishGame() {
+        clearInterval(state.timerInterval);
+        SoundEngine.playClear();
+
+        const accuracy = Math.round((state.correctCount / 10) * 100);
+        state.userProgress.totalRounds++;
+        state.userProgress.todayRounds++;
+        state.userProgress.totalCorrect += state.correctCount;
+
+        // ポイント計算
+        let earnedPts = state.correctCount * 10;
+        if (accuracy === 100) {
+            earnedPts += 50; // パーフェクトボーナス
+            state.userProgress.perfectStreak++;
+        } else {
+            state.userProgress.perfectStreak = 0;
+        }
+        if (state.elapsedSeconds <= 30) earnedPts += 30; // タイムボーナス
+        else if (state.elapsedSeconds <= 60) earnedPts += 15;
+
+        state.userProgress.points += earnedPts;
+
+        // 判定用コンテキストオブジェクトの作成
+        const now = new Date();
+        const evalContext = {
+            completedRounds: state.userProgress.totalRounds,
+            totalRounds: state.userProgress.totalRounds,
+            todayRounds: state.userProgress.todayRounds,
+            totalCorrect: state.userProgress.totalCorrect,
+            perfectStreak: state.userProgress.perfectStreak,
+            accuracy: accuracy,
+            timeSeconds: state.elapsedSeconds,
+            modeOp: state.settings.op,
+            modeCarry: state.settings.carry,
+            currentHour: now.getHours(),
+            timeSecZorome: (state.elapsedSeconds >= 11 && state.elapsedSeconds % 11 === 0),
+            unlockedBadgeCount: state.userProgress.unlockedBadges.length,
+            ...state.roundStats,
+            allEven: state.roundStats.answersList.every(n => n % 2 === 0),
+            allOdd: state.roundStats.answersList.every(n => n % 2 !== 0)
+        };
+
+        // 結果画面クリア条件ドロップ ('result' タイプのバッジのみ対象)
+        const newEarnedBadges = [];
+
+        BADGE_DATABASE.filter(b => b.obtainType === 'result').forEach(badge => {
+            if (!state.userProgress.unlockedBadges.includes(badge.id)) {
+                if (badge.cond && badge.cond(evalContext)) {
+                    if (Math.random() <= badge.dropChance) {
+                        state.userProgress.unlockedBadges.push(badge.id);
+                        newEarnedBadges.push(badge);
+                    }
+                }
+            }
+        });
+
+        saveProgress();
+
+        // 画面表示更新
+        document.getElementById('res-score').textContent = `${accuracy}%`;
+        const mins = String(Math.floor(state.elapsedSeconds / 60)).padStart(2, '0');
+        const secs = String(state.elapsedSeconds % 60).padStart(2, '0');
+        document.getElementById('res-time').textContent = `${mins}:${secs}`;
+        document.getElementById('res-pts').textContent = `+${earnedPts} Pt`;
+
+        // 新獲得バッジの表示
+        const newBadgesContainer = document.getElementById('new-badges-container');
+        newBadgesContainer.innerHTML = '';
+
+        if (newEarnedBadges.length > 0) {
+            newEarnedBadges.forEach(b => {
+                const chip = document.createElement('div');
+                chip.className = 'badge-chip';
+                chip.innerHTML = `<span style="font-size:22px;">${b.icon}</span> <span>${b.name}</span>`;
+                newBadgesContainer.appendChild(chip);
+            });
+        } else {
+            newBadgesContainer.innerHTML = `<p style="color:#a4b0be; font-size:14px;">（あたらしく ゲットした バッジは なかったよ）</p>`;
+        }
+
+        showScreen('screen-result');
+
+        // 少し間を置いてから結果用BGMをスタート
+        setTimeout(() => {
+            if (document.getElementById('screen-result').classList.contains('active')) {
+                SoundEngine.startResultBGM(accuracy);
+            }
+        }, 600);
+    }
+
+    function playGacha(count = 1) {
+        const cost = count * 100;
+        if (state.userProgress.points < cost) {
+            showFeedback('Pt不足！', '#ff4757');
+            return;
+        }
+
+        state.userProgress.points -= cost;
+        saveProgress();
+
+        const crank = document.getElementById('gacha-crank');
+        const dome = document.getElementById('gacha-dome');
+        const capsule = document.getElementById('dispensed-capsule');
+
+        if (crank) crank.classList.add('spin');
+        if (dome) dome.classList.add('shake');
+        SoundEngine.playGachaSound();
+
+        setTimeout(() => {
+            if (capsule) capsule.classList.add('drop');
+        }, 300);
+
+        setTimeout(() => {
+            if (crank) crank.classList.remove('spin');
+            if (dome) dome.classList.remove('shake');
+            if (capsule) capsule.classList.remove('drop');
+            
+            const gachaPool = BADGE_DATABASE.filter(b => b.obtainType === 'gacha');
+            const results = [];
+
+            for (let i = 0; i < count; i++) {
+                const badge = getRandomBadgeFromPool(gachaPool);
+                const isAlreadyUnlocked = state.userProgress.unlockedBadges.includes(badge.id);
+
+                if (!isAlreadyUnlocked) {
+                    state.userProgress.unlockedBadges.push(badge.id);
+                } else {
+                    state.userProgress.points += 30;
+                }
+
+                results.push({ badge, isDuplicate: isAlreadyUnlocked });
+            }
+
+            saveProgress();
+            showGachaResultsModal(results);
+        }, 1100);
+    }
+
+    function getRandomBadgeFromPool(pool) {
+        const rarityWeights = { 1: 40, 2: 30, 3: 18, 4: 9, 5: 3 };
+        const totalWeight = pool.reduce((sum, b) => sum + (rarityWeights[b.rarity] || 10), 0);
+
+        let random = Math.random() * totalWeight;
+        for (const badge of pool) {
+            const weight = rarityWeights[badge.rarity] || 10;
+            if (random < weight) return badge;
+            random -= weight;
+        }
+        return pool[0];
+    }
+
+    function showGachaResultsModal(results) {
+        document.getElementById('modal-icon').textContent = '';
+        document.getElementById('modal-title').textContent = results.length > 1 ? '10連 ガチャ けっか' : 'ガチャ けっか';
+        document.getElementById('modal-rarity').textContent = '';
+
+        let contentHtml = '';
+
+        if (results.length === 1) {
+            // 単発ガチャ：カプセルがパカッと割れるアニメーション演出
+            const res = results[0];
+            const stars = '★'.repeat(res.badge.rarity);
+            
+            contentHtml = `
+                <div class="capsule-pop-container">
+                    <div class="pop-capsule-wrap" id="pop-capsule-wrap">
+                        <div class="pop-capsule-top"></div>
+                        <div class="pop-capsule-bottom"></div>
+                    </div>
+                    <div class="badge-pop-content">
+                        <div style="font-size: 72px; line-height: 1; margin-bottom: 5px;">${res.badge.icon}</div>
+                        <div style="font-size: 22px; font-weight: 900; color: #2f3542;">${res.badge.name}</div>
+                        <div style="font-size: 18px; color: #ffa502; margin: 4px 0;">${stars}</div>
+                        ${res.isDuplicate 
+                            ? `<span style="background:#ffe3e3; color:#e03131; font-weight:800; font-size:13px; padding:4px 12px; border-radius:10px;">ダブり (+30Pt かんげん)</span>`
+                            : `<span style="background:#d3f9d8; color:#2b8a3e; font-weight:800; font-size:13px; padding:4px 12px; border-radius:10px;">NEW! 新ゲット！</span>`
+                        }
+                        <div style="margin-top:12px; font-size:14px; color:#57606f; background:#f1f2f6; padding:10px; border-radius:12px;">${res.badge.desc}</div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-desc').innerHTML = contentHtml;
+            document.getElementById('badge-modal').classList.add('active');
+
+            setTimeout(() => {
+                const popWrap = document.getElementById('pop-capsule-wrap');
+                if (popWrap) popWrap.classList.add('open');
+                SoundEngine.playClear();
+            }, 200);
+
+        } else {
+            // 10連ガチャ：リスト表示
+            let msgHtml = '<div style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto; padding:5px;">';
+            let dupCount = 0;
+
+            results.forEach(res => {
+                const stars = '★'.repeat(res.badge.rarity);
+                if (res.isDuplicate) dupCount++;
+                msgHtml += `
+                    <div style="display:flex; align-items:center; gap:12px; background:#f8f9fa; padding:8px 12px; border-radius:12px; text-align:left;">
+                        <span style="font-size:32px;">${res.badge.icon}</span>
+                        <div style="flex:1;">
+                            <div style="font-weight:900; font-size:15px; color:#2f3542;">${res.badge.name}</div>
+                            <div style="font-size:12px; color:#ffa502;">${stars}</div>
+                        </div>
+                        ${res.isDuplicate 
+                            ? `<span style="background:#ffe3e3; color:#e03131; font-weight:800; font-size:11px; padding:4px 8px; border-radius:8px;">ダブり (+30Pt)</span>`
+                            : `<span style="background:#d3f9d8; color:#2b8a3e; font-weight:800; font-size:11px; padding:4px 8px; border-radius:8px;">NEW!</span>`
+                        }
+                    </div>
+                `;
+            });
+            msgHtml += '</div>';
+
+            if (dupCount > 0) {
+                msgHtml += `<p style="font-size:13px; color:#d9480f; margin-top:8px; font-weight:800;">ダブり ${dupCount}件 で ${dupCount * 30} Pt かんげんされたよ！</p>`;
+            }
+
+            document.getElementById('modal-desc').innerHTML = msgHtml;
+            document.getElementById('badge-modal').classList.add('active');
+            SoundEngine.playClear();
+        }
+    }
+
+    function renderBadgesGrid() {
+        const grid = document.getElementById('badges-grid');
+        grid.innerHTML = '';
+
+        document.getElementById('unlocked-count').textContent = state.userProgress.unlockedBadges.length;
+
+        BADGE_DATABASE.forEach(badge => {
+            const isUnlocked = state.userProgress.unlockedBadges.includes(badge.id);
+
+            const item = document.createElement('div');
+            item.className = `badge-item ${isUnlocked ? 'unlocked' : 'locked'}`;
+
+            const stars = '★'.repeat(badge.rarity) + '☆'.repeat(5 - badge.rarity);
+            const tagClass = badge.obtainType === 'result' ? 'tag-result' : 'tag-gacha';
+            const tagText = badge.obtainType === 'result' ? '結果でゲット' : 'ガチャでゲット';
+
+            item.innerHTML = `
+                <div class="badge-icon">${isUnlocked ? badge.icon : '🔒'}</div>
+                <div class="badge-name">${isUnlocked ? badge.name : '？？？？'}</div>
+                <div class="badge-rarity">${stars}</div>
+                <div class="badge-type-tag ${tagClass}">${tagText}</div>
+            `;
+
+            item.addEventListener('click', () => openBadgeModal(badge, isUnlocked));
+            grid.appendChild(item);
+        });
+    }
+
+    function openBadgeModal(badge, isUnlocked) {
+        document.getElementById('modal-icon').textContent = isUnlocked ? badge.icon : '🔒';
+        document.getElementById('modal-title').textContent = isUnlocked ? badge.name : '？？？？（ひみつ）';
+        document.getElementById('modal-rarity').textContent = '★'.repeat(badge.rarity) + '☆'.repeat(5 - badge.rarity);
+        
+        const typeHint = badge.obtainType === 'result' ? '【けっか画面でゲット】' : '【ガチャでゲット】';
+        const descText = isUnlocked 
+            ? `${typeHint} ${badge.desc}`
+            : `${typeHint}\nヒント: ${badge.desc}`;
+
+        document.getElementById('modal-desc').textContent = descText;
+
+        document.getElementById('badge-modal').classList.add('active');
+    }
+
+    /* ==========================================
+       イベントリスナー初期化
+       ========================================== */
+    function initEvents() {
+        // サウンド切り替えボタン
+        document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+            SoundEngine.toggleMute();
+        });
+
+        // 最初の画面クリック時にAudioContextをアクティブ化しタイトルBGM開始
+        window.addEventListener('click', () => {
+            SoundEngine.init();
+            if (document.getElementById('screen-start').classList.contains('active')) {
+                SoundEngine.startTitleBGM();
+            }
+        }, { once: true });
+
+        // 設定ボタンクリック切り替え
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const settingGroup = btn.dataset.setting;
+                const value = btn.dataset.value;
+
+                document.querySelectorAll(`.option-btn[data-setting="${settingGroup}"]`)
+                    .forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+
+                state.settings[settingGroup] = value;
+            });
+        });
+
+        // 画面遷移ボタン
+        document.getElementById('btn-start-game').addEventListener('click', startGame);
+        document.getElementById('btn-open-gacha').addEventListener('click', () => showScreen('screen-gacha'));
+        document.getElementById('btn-open-badges').addEventListener('click', () => showScreen('screen-badges'));
+        
+        document.getElementById('btn-gacha-to-title').addEventListener('click', () => showScreen('screen-start'));
+        document.getElementById('btn-gacha-to-badges').addEventListener('click', () => showScreen('screen-badges'));
+        document.getElementById('btn-gacha-single').addEventListener('click', () => playGacha(1));
+        document.getElementById('btn-gacha-multi').addEventListener('click', () => playGacha(10));
+
+        document.getElementById('btn-badges-to-title').addEventListener('click', () => showScreen('screen-start'));
+        document.getElementById('btn-badges-to-gacha').addEventListener('click', () => showScreen('screen-gacha'));
+
+        document.getElementById('btn-quit-game').addEventListener('click', () => {
+            clearInterval(state.timerInterval);
+            showScreen('screen-start');
+        });
+        document.getElementById('btn-restart').addEventListener('click', startGame);
+        document.getElementById('btn-result-to-gacha').addEventListener('click', () => showScreen('screen-gacha'));
+        document.getElementById('btn-result-to-badges').addEventListener('click', () => showScreen('screen-badges'));
+        document.getElementById('btn-to-title').addEventListener('click', () => showScreen('screen-start'));
+
+        // モーダル閉じる
+        document.getElementById('btn-close-modal').addEventListener('click', () => {
+            document.getElementById('badge-modal').classList.remove('active');
+        });
+
+        // 答え枠のクリック選択
+        document.getElementById('ans-ones').addEventListener('click', () => setActiveInputBox('ones'));
+        document.getElementById('ans-tens').addEventListener('click', () => setActiveInputBox('tens'));
+        document.getElementById('ans-hundreds').addEventListener('click', () => setActiveInputBox('hundreds'));
+
+        // テンキー入力
+        document.querySelectorAll('.key-btn[data-key]').forEach(btn => {
+            btn.addEventListener('click', () => handleKeyPress(btn.dataset.key));
+        });
+        document.getElementById('key-clear').addEventListener('click', handleClear);
+        document.getElementById('key-enter').addEventListener('click', submitAnswer);
+
+        // キーボード入力サポート
+        window.addEventListener('keydown', (e) => {
+            if (!document.getElementById('screen-game').classList.contains('active')) return;
+
+            if (e.key >= '0' && e.key <= '9') {
+                handleKeyPress(e.key);
+            } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                handleClear();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                submitAnswer();
+            } else if (e.key === 'ArrowLeft') {
+                if (state.activeInputBox === 'ones' && document.getElementById('ans-tens').style.display !== 'none') setActiveInputBox('tens');
+                else if (state.activeInputBox === 'tens' && document.getElementById('ans-hundreds').style.display !== 'none') setActiveInputBox('hundreds');
+            } else if (e.key === 'ArrowRight') {
+                if (state.activeInputBox === 'hundreds' && document.getElementById('ans-tens').style.display !== 'none') setActiveInputBox('tens');
+                else if (state.activeInputBox === 'tens') setActiveInputBox('ones');
+            }
+        });
+    }
+
+    // 起動時初期化
+    window.addEventListener('DOMContentLoaded', () => {
+        loadProgress();
+        initEvents();
+    });
+</script>
+</body>
+</html>
